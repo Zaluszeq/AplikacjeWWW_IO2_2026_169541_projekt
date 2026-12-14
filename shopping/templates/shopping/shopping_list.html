@@ -1,0 +1,30 @@
+{% extends 'shopping/base.html' %}
+
+{% block title %}Moje listy zakupów{% endblock %}
+
+{% block content %}
+    <h2>Twoje listy zakupów:</h2>
+
+    {% if shopping_lists %}
+        <div class="list-grid">
+            {% for shopping_list in shopping_lists %}
+                <div class="card">
+                    <h2>{{ shopping_list.name }}</h2>
+                    <div class="items">
+                        {% for item in shopping_list.items.all %}
+                            <div class="item">
+                                <span>{{ item.name }}</span>
+                                <span class="item-quantity">x{{ item.quantity }}</span>
+                            </div>
+                        {% empty %}
+                            <p class="meta">Brak pozycji na tej liście.</p>
+                        {% endfor %}
+                    </div>
+                    <p class="meta">Utworzono: {{ shopping_list.created_at|date:"d.m.Y H:i" }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="margin-top: 20px;">Brak list zakupów. Dodaj pierwszą listę w panelu administratora.</p>
+    {% endif %}
+{% endblock %}
