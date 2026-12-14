@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.utils import timezone
 from django.db import transaction
-from django.db.models import Q, Count, Sum, Avg, F, Value
+from django.db.models import Q, Count, Sum, Avg, F, Value, DecimalField
 from django.db.models.functions import Coalesce
 from django_filters.rest_framework import DjangoFilterBackend
 from .models import Product, ShoppingList, ShoppingListItem
@@ -109,7 +109,10 @@ class ShoppingListViewSet(viewsets.ModelViewSet):
             total_items=Count('id'),
             bought_items=Count('id', filter=Q(is_bought=True)),
             total_quantity=Sum('quantity'),
-            total_cost=Sum(F('quantity') * Coalesce(F('product__default_price'), Value(0))),
+            total_cost=Sum(
+                F('quantity') * Coalesce(F('product__default_price'), Value(0)),
+                output_field=DecimalField(max_digits=12, decimal_places=2),
+            ),
             avg_quantity=Avg('quantity'),
         )
         return Response({
